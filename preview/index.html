@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyPilot AI — Your Personal AI Learning Companion</title>
+  <style>
+    :root {
+      --primary: #0B1120;
+      --secondary: #171F35;
+      --surface: #1E293B;
+      --accent: #8B5CF6;
+      --accent-hover: #7C3AED;
+      --accent-soft: rgba(139, 92, 246, 0.16);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --subtle: #64748B;
+      --border: rgba(248, 250, 252, 0.09);
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--primary);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; color: var(--text); }
+
+    .hidden { display: none !important; }
+
+    /* Shared UI */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--text);
+      box-shadow: 0 0 24px -6px rgba(139, 92, 246, 0.55);
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--secondary);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { background: var(--surface); }
+    .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 9px; }
+
+    .card {
+      background: rgba(23, 31, 53, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05);
+      color: var(--muted);
+    }
+    .badge-accent {
+      background: var(--accent-soft);
+      border-color: rgba(139,92,246,0.4);
+      color: #DDD6FE;
+    }
+    .badge-success {
+      background: rgba(16,185,129,0.15);
+      border-color: rgba(16,185,129,0.35);
+      color: #6EE7B7;
+    }
+    .badge-warning {
+      background: rgba(245,158,11,0.15);
+      border-color: rgba(245,158,11,0.35);
+      color: #FCD34D;
+    }
+    .badge-danger {
+      background: rgba(239,68,68,0.15);
+      border-color: rgba(239,68,68,0.35);
+      color: #FCA5A5;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--primary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent);
+    }
+
+    /* Landing Page */
+    .landing-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: var(--accent-soft);
+      border: 1px solid rgba(139,92,246,0.45);
+      color: #DDD6FE;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 76px 20px 56px;
+      background: radial-gradient(circle at 50% 0%, rgba(139,92,246,0.18), transparent 55%);
+    }
+    .hero h1 {
+      font-size: clamp(32px, 5vw, 54px);
+      line-height: 1.15;
+      margin: 18px auto 16px;
+      max-width: 780px;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      max-width: 640px;
+      margin: 0 auto 28px;
+      color: var(--muted);
+      font-size: 17px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 256px;
+      flex-shrink: 0;
+      background: rgba(23, 31, 53, 0.78);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .nav-list { margin-top: 22px; display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+    .nav-btn.active {
+      background: var(--accent-soft);
+      border-color: rgba(139,92,246,0.4);
+      color: var(--text);
+    }
+
+    .main-area {
+      flex: 1;
+      padding: 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .topbar-mobile {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--secondary);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    @media (max-width: 900px) {
+      .app-shell { flex-direction: column; }
+      .sidebar {
+        display: none;
+        position: fixed;
+        left: 0;
+        top: 56px;
+        bottom: 0;
+        height: auto;
+        z-index: 40;
+        background: var(--secondary);
+      }
+      .sidebar.open { display: flex; }
+      .topbar-mobile { display: flex; }
+      .main-area { padding: 16px; }
+    }
+
+    .stack { display: flex; flex-direction: column; gap: 18px; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(11, 17, 32, 0.65);
+      border: 1px solid var(--border);
+    }
+    .task-done { text-decoration: line-through; color: var(--subtle); }
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      height: 190px;
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(11,17,32,0.55);
+      border: 1px solid var(--border);
+    }
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .bar-fill {
+      width: 100%;
+      max-width: 38px;
+      border-radius: 8px 8px 0 0;
+      background: linear-gradient(180deg, #A78BFA, #7C3AED);
+      transition: height 0.3s ease;
+    }
+    .banner-note {
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12px;
+      background: rgba(139,92,246,0.12);
+      border: 1px solid rgba(139,92,246,0.35);
+      color: #DDD6FE;
+    }
+  </style>
+</head>
+<body>
+  <!-- LANDING VIEW -->
+  <div id="landing-view">
+    <header class="landing-header">
+      <div class="container header-inner">
+        <div class="brand">
+          <div class="brand-icon">🎓</div>
+          <span>StudyPilot <span style="color:var(--accent)">AI</span></span>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <a href="#features" class="btn btn-secondary btn-sm">Features</a>
+          <a href="#pricing" class="btn btn-secondary btn-sm">Pricing</a>
+          <button class="btn btn-primary btn-sm" onclick="enterApp('dashboard')">Open App</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero">
+      <span class="badge badge-accent">Your Personal AI Learning Companion • Interactive Web App</span>
+      <h1>Study Smarter. Plan Faster. <span style="color:#A78BFA">Master Every Exam.</span></h1>
+      <p>
+        Personalized AI study schedules, structured topic &amp; revision notes, page-cited PDF Q&amp;A,
+        and adaptive MCQ quizzes in a modern Premium Dark workspace.
+      </p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="enterApp('dashboard')">Launch StudyPilot Workspace →</button>
+        <button class="btn btn-secondary" onclick="enterApp('planner')">Try AI Study Planner</button>
+      </div>
+    </section>
+
+    <section id="features" class="container" style="padding-bottom:56px;">
+      <div class="grid-3">
+        <div class="card"><h3>📅 AI Study Planner</h3><p class="muted" style="margin-top:8px;">Daily schedules, weekly plans, subject organization, and exam prep task tracking.</p></div>
+        <div class="card"><h3>📚 AI Notes Generator</h3><p class="muted" style="margin-top:8px;">Topic-based short notes, detailed explanations, key points, and revision summaries.</p></div>
+        <div class="card"><h3>📄 PDF Question Answering</h3><p class="muted" style="margin-top:8px;">Upload study PDFs and ask questions backed by page-level references.</p></div>
+        <div class="card"><h3>🧠 AI Quiz Generator</h3><p class="muted" style="margin-top:8px;">Easy, medium, and hard MCQs with instant evaluation and explanations.</p></div>
+        <div class="card"><h3>📈 Progress Tracking</h3><p class="muted" style="margin-top:8px;">Focus timer, task completion metrics, quiz score history, and weekly analytics.</p></div>
+        <div class="card"><h3>🔒 Secure SaaS Architecture</h3><p class="muted" style="margin-top:8px;">Backed by Next.js API Routes, Supabase PostgreSQL RLS, and server-side Gemini AI.</p></div>
+      </div>
+    </section>
+
+    <section id="pricing" class="container" style="padding-bottom:72px;">
+      <div class="grid-2">
+        <div class="card">
+          <span class="badge">Free Plan</span>
+          <h2 style="margin-top:10px;font-size:30px;">$0 <span class="muted">/ forever</span></h2>
+          <p class="muted" style="margin:10px 0 16px;">Basic Study Planner, limited AI Notes &amp; Quizzes, and Basic Dashboard.</p>
+          <button class="btn btn-secondary" style="width:100%;" onclick="setTier('free');enterApp('dashboard')">Start Free</button>
+        </div>
+        <div class="card" style="border-color:rgba(139,92,246,0.5);">
+          <span class="badge badge-accent">Premium Plan</span>
+          <h2 style="margin-top:10px;font-size:30px;">Pro Access</h2>
+          <p class="muted" style="margin:10px 0 16px;">Higher AI limits, Advanced Planner &amp; Notes, PDF Q&amp;A, and Advanced Analytics.</p>
+          <button class="btn btn-primary" style="width:100%;" onclick="setTier('premium');enterApp('pdf-qa')">Preview Premium Mode</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- APP WORKSPACE VIEW -->
+  <div id="app-view" class="hidden">
+    <div class="topbar-mobile">
+      <div class="brand" style="font-size:15px;">
+        <div class="brand-icon" style="width:30px;height:30px;">🎓</div>
+        <span>StudyPilot <span style="color:var(--accent)">AI</span></span>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="toggleMobileSidebar()">☰ Menu</button>
+    </div>
+
+    <div class="app-shell">
+      <aside id="sidebar" class="sidebar">
+        <div>
+          <div class="brand" style="cursor:pointer;" onclick="showLanding()">
+            <div class="brand-icon">🎓</div>
+            <div>
+              <div>StudyPilot <span style="color:var(--accent)">AI</span></div>
+              <div style="font-size:11px;color:var(--subtle);font-weight:400;">Interactive Preview</div>
+            </div>
+          </div>
+
+          <div class="nav-list">
+            <button class="nav-btn" data-tab="dashboard" onclick="switchTab('dashboard')"><span>🏠 Dashboard</span></button>
+            <button class="nav-btn" data-tab="planner" onclick="switchTab('planner')"><span>📅 Study Planner</span></button>
+            <button class="nav-btn" data-tab="notes" onclick="switchTab('notes')"><span>📚 AI Notes</span></button>
+            <button class="nav-btn" data-tab="pdf-qa" onclick="switchTab('pdf-qa')"><span>📄 PDF Q&amp;A</span><span class="badge badge-accent">Pro</span></button>
+            <button class="nav-btn" data-tab="quizzes" onclick="switchTab('quizzes')"><span>🧠 AI Quizzes</span></button>
+            <button class="nav-btn" data-tab="progress" onclick="switchTab('progress')"><span>📈 Progress</span></button>
+            <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')"><span>⚙️ Settings</span></button>
+          </div>
+        </div>
+
+        <div class="stack" style="gap:10px;border-top:1px solid var(--border);padding-top:14px;">
+          <div class="row" style="background:rgba(11,17,32,0.7);padding:10px;border-radius:12px;">
+            <div>
+              <div id="sidebar-name" style="font-size:12px;font-weight:600;">Alex Rivera</div>
+              <div class="muted" style="font-size:11px;">Demo Workspace</div>
+            </div>
+            <span id="sidebar-tier-badge" class="badge">Free</span>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="toggleTier()">Switch Free / Premium Preview</button>
+          <button class="btn btn-secondary btn-sm" onclick="showLanding()">← Back to Landing</button>
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <div class="banner-note" style="margin-bottom:18px;">
+          <strong>Instant Browser Preview Mode:</strong> Use every StudyPilot AI module right here with saved browser state.
+          For live Supabase Auth + server-side Gemini API calls, configure <code>.env.local</code> and run the Next.js app in <code>studypilot-ai/</code>.
+        </div>
+
+        <!-- TAB: DASHBOARD -->
+        <section id="tab-dashboard" class="stack">
+          <div class="card" style="border-color:rgba(139,92,246,0.35);">
+            <div class="row">
+              <div>
+                <span id="dash-tier" class="badge badge-accent">Free Plan</span>
+                <h1 id="dash-welcome" style="margin-top:8px;font-size:26px;">Welcome back, Alex</h1>
+                <p class="muted">Stay consistent with your daily study target and upcoming tasks.</p>
+              </div>
+              <button class="btn btn-primary" onclick="switchTab('planner')">✨ Generate Study Plan</button>
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="card"><div class="muted">Weekly Study Time</div><div id="stat-time" style="font-size:24px;font-weight:700;margin-top:8px;">0h 0m</div></div>
+            <div class="card"><div class="muted">Tasks Completed</div><div id="stat-tasks" style="font-size:24px;font-weight:700;margin-top:8px;">0</div></div>
+            <div class="card"><div class="muted">Avg Quiz Score</div><div id="stat-score" style="font-size:24px;font-weight:700;margin-top:8px;">0%</div></div>
+            <div class="card"><div class="muted">Saved AI Notes</div><div id="stat-notes" style="font-size:24px;font-weight:700;margin-top:8px;">0</div></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="row"><h2 style="font-size:16px;">Upcoming Study Tasks</h2><button class="btn btn-secondary btn-sm" onclick="switchTab('planner')">Open Planner</button></div>
+              <div id="dash-upcoming" class="stack" style="gap:10px;margin-top:14px;"></div>
+            </div>
+            <div class="card">
+              <h2 style="font-size:16px;">Recent Activities</h2>
+              <div id="dash-activity" class="stack" style="gap:10px;margin-top:14px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: PLANNER -->
+        <section id="tab-planner" class="stack hidden">
+          <div class="row">
+            <div><h1>AI Study Planner</h1><p class="muted">Generate daily or weekly study plans and track subject tasks.</p></div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <h2 style="font-size:16px;margin-bottom:12px;">✨ AI Plan Generator</h2>
+              <form onsubmit="generatePlan(event)" class="stack" style="gap:10px;">
+                <input id="plan-subject" class="input" required placeholder="Subject (e.g., Data Structures, Physics)" />
+                <div class="grid-2" style="gap:10px;">
+                  <select id="plan-type" class="select">
+                    <option value="daily">Daily Schedule</option>
+                    <option value="weekly" selected>Weekly Plan</option>
+                    <option value="exam_prep">Exam Prep</option>
+                  </select>
+                  <input id="plan-hours" class="input" type="number" min="1" max="12" value="2" />
+                </div>
+                <textarea id="plan-topics" class="textarea" rows="3" required placeholder="Topics (comma separated, e.g., Trees, Graphs, Dynamic Programming)"></textarea>
+                <button class="btn btn-primary" type="submit">Generate Schedule</button>
+              </form>
+            </div>
+            <div class="card">
+              <h2 style="font-size:16px;margin-bottom:12px;">Scheduled Tasks</h2>
+              <form onsubmit="addManualTask(event)" style="display:flex;gap:8px;margin-bottom:12px;">
+                <input id="manual-task" class="input" required placeholder="Quick add study task..." />
+                <button class="btn btn-secondary" type="submit">+</button>
+              </form>
+              <div id="planner-tasks" class="stack" style="gap:10px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: NOTES -->
+        <section id="tab-notes" class="stack hidden">
+          <div><h1>AI Notes Generator</h1><p class="muted">Create topic-based short notes, detailed notes, important points, and revision summaries.</p></div>
+          <div class="grid-2">
+            <div class="card">
+              <h2 style="font-size:16px;margin-bottom:12px;">✨ Generate Topic Notes</h2>
+              <form onsubmit="generateNote(event)" class="stack" style="gap:10px;">
+                <input id="note-subject" class="input" required placeholder="Subject (e.g., Biology)" />
+                <input id="note-topic" class="input" required placeholder="Topic (e.g., Cellular Respiration)" />
+                <select id="note-style" class="select">
+                  <option value="comprehensive">All Formats</option>
+                  <option value="short">Short Notes</option>
+                  <option value="detailed">Detailed Notes</option>
+                  <option value="revision_summary">Revision Summary</option>
+                </select>
+                <button class="btn btn-primary" type="submit">Generate Notes</button>
+              </form>
+              <div id="notes-list" class="stack" style="gap:8px;margin-top:16px;"></div>
+            </div>
+            <div class="card">
+              <div class="row" style="margin-bottom:12px;">
+                <h2 id="note-viewer-title" style="font-size:18px;">Select or generate a note</h2>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button class="btn btn-secondary btn-sm" onclick="setNoteTab('short')">Short</button>
+                  <button class="btn btn-secondary btn-sm" onclick="setNoteTab('detailed')">Detailed</button>
+                  <button class="btn btn-secondary btn-sm" onclick="setNoteTab('points')">Key Points</button>
+                  <button class="btn btn-secondary btn-sm" onclick="setNoteTab('revision')">Revision</button>
+                </div>
+              </div>
+              <div id="note-viewer-body" class="muted" style="white-space:pre-line;line-height:1.7;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: PDF Q&A -->
+        <section id="tab-pdf-qa" class="stack hidden">
+          <div><h1>PDF Question Answering</h1><p class="muted">Upload PDFs and ask questions grounded with page references.</p></div>
+          <div id="pdf-locked" class="card hidden" style="text-align:center;padding:40px 20px;">
+            <h2>🔒 Premium Feature</h2>
+            <p class="muted" style="margin:10px auto 18px;max-width:460px;">PDF Question Answering is part of StudyPilot Premium. Switch to Premium Preview to test it now.</p>
+            <button class="btn btn-primary" onclick="setTier('premium');renderAll()">Enable Premium Preview</button>
+          </div>
+          <div id="pdf-unlocked" class="grid-2">
+            <div class="card">
+              <h2 style="font-size:16px;margin-bottom:12px;">Upload PDF</h2>
+              <input type="file" accept=".pdf,application/pdf" class="input" onchange="handlePdfSelect(event)" />
+              <div id="pdf-list" class="stack" style="gap:8px;margin-top:14px;"></div>
+            </div>
+            <div class="card">
+              <h2 id="pdf-active-title" style="font-size:16px;margin-bottom:12px;">Ask a Question</h2>
+              <div id="pdf-chat" class="stack" style="gap:10px;min-height:180px;margin-bottom:12px;"></div>
+              <form onsubmit="askPdf(event)" style="display:flex;gap:8px;">
+                <input id="pdf-question" class="input" required placeholder="Ask about a concept in the PDF..." />
+                <button class="btn btn-primary" type="submit">Ask</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: QUIZZES -->
+        <section id="tab-quizzes" class="stack hidden">
+          <div><h1>AI Quiz Generator</h1><p class="muted">Generate MCQs by difficulty, evaluate instantly, and review explanations.</p></div>
+          <div class="grid-2">
+            <div class="card">
+              <h2 style="font-size:16px;margin-bottom:12px;">✨ Generate Quiz</h2>
+              <form onsubmit="generateQuiz(event)" class="stack" style="gap:10px;">
+                <input id="quiz-subject" class="input" required placeholder="Subject (e.g., Computer Networks)" />
+                <input id="quiz-topic" class="input" required placeholder="Topic (e.g., TCP/IP & Routing)" />
+                <select id="quiz-difficulty" class="select">
+                  <option value="easy">Easy</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="hard">Hard</option>
+                </select>
+                <button class="btn btn-primary" type="submit">Generate 3-Question Quiz</button>
+              </form>
+              <div id="quiz-history" class="stack" style="gap:8px;margin-top:16px;"></div>
+            </div>
+            <div class="card">
+              <div id="quiz-runner"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: PROGRESS -->
+        <section id="tab-progress" class="stack hidden">
+          <div><h1>Progress Tracking</h1><p class="muted">Study focus timer, completion metrics, and weekly study analytics.</p></div>
+          <div class="grid-2">
+            <div class="card" style="text-align:center;">
+              <h2 style="font-size:16px;">Study Focus Timer</h2>
+              <div id="timer-display" style="font-size:40px;font-weight:700;margin:18px 0;font-variant-numeric:tabular-nums;">00:00</div>
+              <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" onclick="toggleTimer()" id="timer-btn">Start</button>
+                <button class="btn btn-secondary btn-sm" onclick="logTimerMinutes()">Save Minutes</button>
+                <button class="btn btn-secondary btn-sm" onclick="resetTimer()">Reset</button>
+              </div>
+            </div>
+            <div class="card">
+              <h2 style="font-size:16px;margin-bottom:12px;">Weekly Study Analytics (Minutes)</h2>
+              <div id="weekly-bars" class="bar-chart"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: SETTINGS -->
+        <section id="tab-settings" class="stack hidden">
+          <div><h1>Profile &amp; Subscription</h1><p class="muted">Customize your learning profile and preview Free vs. Premium features.</p></div>
+          <div class="grid-2">
+            <div class="card">
+              <h2 style="font-size:16px;margin-bottom:12px;">User Profile</h2>
+              <form onsubmit="saveProfile(event)" class="stack" style="gap:10px;">
+                <input id="prof-name" class="input" placeholder="Full Name" />
+                <select id="prof-type" class="select">
+                  <option value="school">School Student</option>
+                  <option value="college">College Student</option>
+                  <option value="competitive_exam">Competitive Exam</option>
+                  <option value="self_learner">Self Learner</option>
+                </select>
+                <input id="prof-goal" class="input" type="number" min="15" max="720" />
+                <button class="btn btn-primary" type="submit">Save Profile</button>
+              </form>
+            </div>
+            <div class="card">
+              <h2 style="font-size:16px;">Subscription Tier</h2>
+              <p id="settings-tier-text" class="muted" style="margin:10px 0 18px;"></p>
+              <button class="btn btn-primary" onclick="toggleTier()">Toggle Free / Premium Preview</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "studypilot_preview_v1";
+    const defaultState = {
+      tier: "free",
+      profile: { name: "Alex Rivera", learnerType: "college", dailyGoal: 120 },
+      tasks: [
+        { id: "t1", title: "Review Calculus Integration Techniques", subject: "Mathematics", date: new Date().toISOString().slice(0,10), minutes: 45, priority: "high", completed: false },
+        { id: "t2", title: "Practice 15 Organic Chemistry Mechanisms", subject: "Chemistry", date: new Date().toISOString().slice(0,10), minutes: 60, priority: "medium", completed: true }
+      ],
+      notes: [
+        {
+          id: "n1",
+          subject: "Physics",
+          topic: "Laws of Thermodynamics",
+          short: "Thermodynamics governs energy conservation (1st Law), entropy increase (2nd Law), and absolute zero limits (3rd Law).",
+          detailed: "### Zeroth & First Law\nEnergy cannot be created or destroyed: ΔU = Q - W.\n\n### Second Law\nEntropy of an isolated system never decreases during spontaneous processes.",
+          points: ["ΔU = Q - W (First Law)", "Entropy ΔS >= 0 for isolated systems", "Carnot efficiency η = 1 - Tc/Th"],
+          revision: "Memorize sign conventions for work W and heat Q; Carnot efficiency uses Kelvin temperatures."
+        }
+      ],
+      pdfs: [
+        { id: "d1", name: "Modern_Operating_Systems_Ch3.pdf", pages: 24, sizeMb: "2.4" }
+      ],
+      pdfChat: [],
+      quizHistory: [
+        { title: "Thermodynamics Checkpoint", score: 2, total: 3, pct: 67 }
+      ],
+      weeklyMinutes: [40, 65, 50, 90, 75, 110, 60]
+    };
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultState;
+    let activeTab = "dashboard";
+    let selectedNoteId = state.notes[0]?.id || null;
+    let activeNoteSection = "detailed";
+    let selectedPdfId = state.pdfs[0]?.id || null;
+    let activeQuiz = null;
+    let quizAnswers = {};
+    let timerSeconds = 0;
+    let timerInterval = null;
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showLanding() {
+      document.getElementById("landing-view").classList.remove("hidden");
+      document.getElementById("app-view").classList.add("hidden");
+    }
+
+    function enterApp(tab) {
+      document.getElementById("landing-view").classList.add("hidden");
+      document.getElementById("app-view").classList.remove("hidden");
+      switchTab(tab || "dashboard");
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById("sidebar").classList.toggle("open");
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll("main > section").forEach(s => s.classList.add("hidden"));
+      document.getElementById("tab-" + tab).classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      document.getElementById("sidebar").classList.remove("open");
+      renderAll();
+    }
+
+    function setTier(t) { state.tier = t; persist(); }
+    function toggleTier() {
+      state.tier = state.tier === "free" ? "premium" : "free";
+      persist();
+      renderAll();
+    }
+
+    function generatePlan(e) {
+      e.preventDefault();
+      const subj = document.getElementById("plan-subject").value.trim();
+      const topics = document.getElementById("plan-topics").value.split(",").map(s => s.trim()).filter(Boolean);
+      const mins = Math.max(30, Math.round((Number(document.getElementById("plan-hours").value) * 60) / Math.max(1, topics.length)));
+      topics.forEach((topic, idx) => {
+        const d = new Date(Date.now() + idx * 86400000).toISOString().slice(0,10);
+        state.tasks.unshift({
+          id: "t-" + Date.now() + "-" + idx,
+          title: `${subj}: Study ${topic}`,
+          subject: subj,
+          date: d,
+          minutes: mins,
+          priority: idx === 0 ? "high" : "medium",
+          completed: false
+        });
+      });
+      e.target.reset();
+      persist();
+      renderAll();
+    }
+
+    function addManualTask(e) {
+      e.preventDefault();
+      const title = document.getElementById("manual-task").value.trim();
+      if (!title) return;
+      state.tasks.unshift({
+        id: "t-" + Date.now(),
+        title,
+        subject: "General",
+        date: new Date().toISOString().slice(0,10),
+        minutes: 45,
+        priority: "medium",
+        completed: false
+      });
+      document.getElementById("manual-task").value = "";
+      persist();
+      renderAll();
+    }
+
+    function toggleTask(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (t) {
+        t.completed = !t.completed;
+        if (t.completed) state.weeklyMinutes[6] += t.minutes;
+        persist();
+        renderAll();
+      }
+    }
+
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(x => x.id !== id);
+      persist();
+      renderAll();
+    }
+
+    function generateNote(e) {
+      e.preventDefault();
+      const subject = document.getElementById("note-subject").value.trim();
+      const topic = document.getElementById("note-topic").value.trim();
+      const note = {
+        id: "n-" + Date.now(),
+        subject,
+        topic,
+        short: `${topic} (${subject}) summarizes core principles, relationships, and practical problem-solving steps.`,
+        detailed: `1. Core Concept of ${topic}\nUnderstand the foundational definitions and assumptions within ${subject}.\n\n2. Worked Pattern\nBreak problems into known inputs, governing laws, and unit checks.\n\n3. Common Pitfalls\nWatch boundary conditions and edge cases during exams.`,
+        points: [
+          `Core definition of ${topic}`,
+          `Key formula / framework in ${subject}`,
+          `High-yield exam pitfall to double-check`
+        ],
+        revision: `Quick Recall (${topic}): State the main principle in 1 sentence, list 3 key terms, and solve 1 practice question.`
+      };
+      state.notes.unshift(note);
+      selectedNoteId = note.id;
+      e.target.reset();
+      persist();
+      renderAll();
+    }
+
+    function setNoteTab(section) {
+      activeNoteSection = section;
+      renderNotes();
+    }
+
+    function handlePdfSelect(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const doc = {
+        id: "d-" + Date.now(),
+        name: file.name,
+        pages: Math.max(4, Math.min(50, Math.round(file.size / 45000) || 8)),
+        sizeMb: (file.size / 1048576).toFixed(2)
+      };
+      state.pdfs.unshift(doc);
+      selectedPdfId = doc.id;
+      state.pdfChat = [];
+      persist();
+      renderPdf();
+    }
+
+    function askPdf(e) {
+      e.preventDefault();
+      const q = document.getElementById("pdf-question").value.trim();
+      const doc = state.pdfs.find(d => d.id === selectedPdfId);
+      if (!q || !doc) return;
+      const pageA = Math.max(1, Math.min(doc.pages, 3));
+      const pageB = Math.max(1, Math.min(doc.pages, pageA + 4));
+      state.pdfChat.push({
+        q,
+        a: `Based on ${doc.name}, "${q}" relates to the core concepts introduced on Page ${pageA} and expanded with examples on Page ${pageB}.`,
+        pages: [pageA, pageB]
+      });
+      document.getElementById("pdf-question").value = "";
+      persist();
+      renderPdf();
+    }
+
+    function generateQuiz(e) {
+      e.preventDefault();
+      const subject = document.getElementById("quiz-subject").value.trim();
+      const topic = document.getElementById("quiz-topic").value.trim();
+      const diff = document.getElementById("quiz-difficulty").value;
+      activeQuiz = {
+        title: `${subject}: ${topic} (${diff})`,
+        questions: [
+          {
+            id: "q1",
+            text: `Which statement best describes the primary goal of ${topic} in ${subject}?`,
+            options: [
+              "Applying structured principles to solve core problems reliably",
+              "Ignoring boundary constraints during evaluation",
+              "Replacing empirical verification with guesswork",
+              "Eliminating foundational concepts entirely"
+            ],
+            correct: 0,
+            explanation: `${topic} relies on structured principles and verified constraints.`
+          },
+          {
+            id: "q2",
+            text: `When reviewing ${topic} at ${diff} level, what should be verified first?`,
+            options: [
+              "Unrelated historical trivia",
+              "Assumptions, definitions, and input conditions",
+              "Randomly selected formulas",
+              "Formatting preferences only"
+            ],
+            correct: 1,
+            explanation: "Checking assumptions and input conditions prevents downstream errors."
+          },
+          {
+            id: "q3",
+            text: `What improves long-term retention of ${topic}?`,
+            options: [
+              "Passive reading once without testing",
+              "Active recall quizzes and spaced revision",
+              "Skipping worked examples",
+              "Studying only the night before"
+            ],
+            correct: 1,
+            explanation: "Active recall combined with spaced practice maximizes mastery."
+          }
+        ]
+      };
+      quizAnswers = {};
+      renderQuiz();
+    }
+
+    function submitQuiz() {
+      if (!activeQuiz) return;
+      let score = 0;
+      activeQuiz.questions.forEach(q => {
+        if (quizAnswers[q.id] === q.correct) score += 1;
+      });
+      const pct = Math.round((score / activeQuiz.questions.length) * 100);
+      state.quizHistory.unshift({ title: activeQuiz.title, score, total: activeQuiz.questions.length, pct });
+      persist();
+      renderQuiz(true, score, pct);
+      renderDashboard();
+    }
+
+    function toggleTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        document.getElementById("timer-btn").textContent = "Start";
+      } else {
+        timerInterval = setInterval(() => {
+          timerSeconds += 1;
+          renderTimer();
+        }, 1000);
+        document.getElementById("timer-btn").textContent = "Pause";
+      }
+    }
+
+    function resetTimer() {
+      if (timerInterval) toggleTimer();
+      timerSeconds = 0;
+      renderTimer();
+    }
+
+    function logTimerMinutes() {
+      const mins = Math.max(1, Math.round(timerSeconds / 60));
+      state.weeklyMinutes[6] += mins;
+      resetTimer();
+      persist();
+      renderAll();
+    }
+
+    function renderTimer() {
+      const mm = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+      const ss = String(timerSeconds % 60).padStart(2, "0");
+      document.getElementById("timer-display").textContent = `${mm}:${ss}`;
+    }
+
+    function saveProfile(e) {
+      e.preventDefault();
+      state.profile.name = document.getElementById("prof-name").value.trim() || "Student";
+      state.profile.learnerType = document.getElementById("prof-type").value;
+      state.profile.dailyGoal = Number(document.getElementById("prof-goal").value) || 120;
+      persist();
+      renderAll();
+    }
+
+    function renderDashboard() {
+      const totalMins = state.weeklyMinutes.reduce((a,b) => a+b, 0);
+      const completed = state.tasks.filter(t => t.completed).length;
+      const avgScore = state.quizHistory.length
+        ? Math.round(state.quizHistory.reduce((a,b) => a + b.pct, 0) / state.quizHistory.length)
+        : 0;
+      document.getElementById("dash-welcome").textContent = `Welcome back, ${state.profile.name.split(" ")[0]}`;
+      document.getElementById("dash-tier").textContent = state.tier === "premium" ? "Premium Plan" : "Free Plan";
+      document.getElementById("stat-time").textContent = `${Math.floor(totalMins/60)}h ${totalMins%60}m`;
+      document.getElementById("stat-tasks").textContent = String(completed);
+      document.getElementById("stat-score").textContent = `${avgScore}%`;
+      document.getElementById("stat-notes").textContent = String(state.notes.length);
+
+      const upcoming = state.tasks.slice(0, 4);
+      document.getElementById("dash-upcoming").innerHTML = upcoming.map(t => `
+        <div class="task-item">
+          <button style="background:none;border:none;text-align:left;cursor:pointer;flex:1;" onclick="toggleTask('${t.id}')">
+            <span class="${t.completed ? 'task-done' : ''}">${t.completed ? '✅' : '⭕'} ${t.title}</span>
+            <div class="muted" style="font-size:11px;">${t.subject} • ${t.date} • ${t.minutes}m</div>
+          </button>
+          <span class="badge ${t.priority === 'high' ? 'badge-danger' : 'badge-warning'}">${t.priority}</span>
+        </div>
+      `).join("");
+
+      const acts = [
+        ...state.notes.slice(0,2).map(n => `📝 Generated notes: ${n.topic} (${n.subject})`),
+        ...state.quizHistory.slice(0,2).map(q => `🏆 Quiz: ${q.title} — ${q.pct}%`)
+      ];
+      document.getElementById("dash-activity").innerHTML = acts.map(a => `<div class="task-item">${a}</div>`).join("");
+    }
+
+    function renderPlanner() {
+      document.getElementById("planner-tasks").innerHTML = state.tasks.map(t => `
+        <div class="task-item">
+          <button style="background:none;border:none;text-align:left;cursor:pointer;flex:1;" onclick="toggleTask('${t.id}')">
+            <span class="${t.completed ? 'task-done' : ''}">${t.completed ? '✅' : '⭕'} ${t.title}</span>
+            <div class="muted" style="font-size:11px;">${t.subject} • ${t.date} • ${t.minutes}m</div>
+          </button>
+          <button class="btn btn-secondary btn-sm" onclick="deleteTask('${t.id}')">✕</button>
+        </div>
+      `).join("");
+    }
+
+    function renderNotes() {
+      document.getElementById("notes-list").innerHTML = state.notes.map(n => `
+        <button class="task-item" style="width:100%;cursor:pointer;${n.id === selectedNoteId ? 'border-color:var(--accent);' : ''}" onclick="selectedNoteId='${n.id}';renderNotes()">
+          <div style="text-align:left;">
+            <div style="font-weight:600;font-size:13px;">${n.topic}</div>
+            <div class="muted" style="font-size:11px;">${n.subject}</div>
+          </div>
+          <span class="badge badge-accent">View</span>
+        </button>
+      `).join("");
+
+      const note = state.notes.find(n => n.id === selectedNoteId);
+      if (!note) return;
+      document.getElementById("note-viewer-title").textContent = `${note.topic} (${note.subject})`;
+      const bodyEl = document.getElementById("note-viewer-body");
+      if (activeNoteSection === "points") {
+        bodyEl.textContent = note.points.map(p => "• " + p).join("\n");
+      } else if (activeNoteSection === "short") {
+        bodyEl.textContent = note.short;
+      } else if (activeNoteSection === "revision") {
+        bodyEl.textContent = note.revision;
+      } else {
+        bodyEl.textContent = note.detailed;
+      }
+    }
+
+    function renderPdf() {
+      const locked = document.getElementById("pdf-locked");
+      const unlocked = document.getElementById("pdf-unlocked");
+      if (state.tier !== "premium") {
+        locked.classList.remove("hidden");
+        unlocked.classList.add("hidden");
+        return;
+      }
+      locked.classList.add("hidden");
+      unlocked.classList.remove("hidden");
+      document.getElementById("pdf-list").innerHTML = state.pdfs.map(d => `
+        <button class="task-item" style="width:100%;cursor:pointer;${d.id === selectedPdfId ? 'border-color:var(--accent);' : ''}" onclick="selectedPdfId='${d.id}';renderPdf()">
+          <span>📄 ${d.name}</span>
+          <span class="badge">${d.pages} pages</span>
+        </button>
+      `).join("");
+      const active = state.pdfs.find(d => d.id === selectedPdfId);
+      document.getElementById("pdf-active-title").textContent = active ? `Q&A: ${active.name}` : "Ask a Question";
+      document.getElementById("pdf-chat").innerHTML = state.pdfChat.length
+        ? state.pdfChat.map(c => `
+            <div class="task-item" style="flex-direction:column;align-items:flex-start;">
+              <div style="font-weight:600;color:#DDD6FE;">Q: ${c.q}</div>
+              <div class="muted" style="margin-top:4px;">${c.a}</div>
+              <div style="display:flex;gap:6px;margin-top:6px;">
+                ${c.pages.map(p => `<span class="badge badge-accent">Page ${p}</span>`).join("")}
+              </div>
+            </div>
+          `).join("")
+        : `<p class="muted">Ask any question about the selected PDF to see grounded page citations.</p>`;
+    }
+
+    function renderQuiz(evaluated = false, score = 0, pct = 0) {
+      document.getElementById("quiz-history").innerHTML = state.quizHistory.map(h => `
+        <div class="task-item">
+          <span style="font-size:13px;">${h.title}</span>
+          <span class="badge badge-success">${h.pct}%</span>
+        </div>
+      `).join("");
+
+      const box = document.getElementById("quiz-runner");
+      if (!activeQuiz) {
+        box.innerHTML = `<p class="muted" style="padding:36px 0;text-align:center;">Generate a quiz on the left to start practicing MCQs.</p>`;
+        return;
+      }
+
+      if (evaluated) {
+        box.innerHTML = `
+          <div class="stack">
+            <div class="card" style="border-color:rgba(139,92,246,0.5);">
+              <h3>Evaluation Complete: ${score}/${activeQuiz.questions.length} (${pct}%)</h3>
+            </div>
+            ${activeQuiz.questions.map((q, i) => `
+              <div class="task-item" style="flex-direction:column;align-items:flex-start;">
+                <strong>${i+1}. ${q.text}</strong>
+                <div class="muted">Correct Answer: ${q.options[q.correct]}</div>
+                <div style="font-size:12px;color:#DDD6FE;margin-top:4px;">Explanation: ${q.explanation}</div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+        return;
+      }
+
+      box.innerHTML = `
+        <div class="stack">
+          <h3>${activeQuiz.title}</h3>
+          ${activeQuiz.questions.map((q, i) => `
+            <div class="task-item" style="flex-direction:column;align-items:flex-start;">
+              <div style="font-weight:600;">${i+1}. ${q.text}</div>
+              <div class="stack" style="gap:6px;width:100%;margin-top:6px;">
+                ${q.options.map((opt, idx) => `
+                  <button class="btn btn-secondary btn-sm" style="justify-content:flex-start;${quizAnswers[q.id] === idx ? 'border-color:var(--accent);background:var(--accent-soft);' : ''}" onclick="quizAnswers['${q.id}']=${idx};renderQuiz()">
+                    ${opt}
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+          `).join("")}
+          <button class="btn btn-primary" onclick="submitQuiz()">Submit &amp; Evaluate</button>
+        </div>
+      `;
+    }
+
+    function renderProgress() {
+      const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+      const maxVal = Math.max(60, ...state.weeklyMinutes);
+      document.getElementById("weekly-bars").innerHTML = state.weeklyMinutes.map((m, i) => `
+        <div class="bar-col">
+          <span class="muted" style="font-size:11px;">${m}m</span>
+          <div class="bar-fill" style="height:${Math.max(8, Math.round((m/maxVal)*120))}px;"></div>
+          <span class="muted" style="font-size:11px;">${days[i]}</span>
+        </div>
+      `).join("");
+      renderTimer();
+    }
+
+    function renderSettings() {
+      document.getElementById("prof-name").value = state.profile.name;
+      document.getElementById("prof-type").value = state.profile.learnerType;
+      document.getElementById("prof-goal").value = state.profile.dailyGoal;
+      document.getElementById("sidebar-name").textContent = state.profile.name;
+      const badge = document.getElementById("sidebar-tier-badge");
+      badge.textContent = state.tier === "premium" ? "Premium" : "Free";
+      badge.className = `badge ${state.tier === "premium" ? "badge-accent" : ""}`;
+      document.getElementById("settings-tier-text").textContent =
+        state.tier === "premium"
+          ? "Premium preview is active (PDF Q&A + Advanced limits unlocked)."
+          : "Free tier preview is active (PDF Q&A locked).";
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderPlanner();
+      renderNotes();
+      renderPdf();
+      renderQuiz();
+      renderProgress();
+      renderSettings();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
