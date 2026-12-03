@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { User } from "@supabase/supabase-js";
-import type { ZodSchema } from "zod";
+import { z, type ZodTypeAny } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { checkRateLimit } from "@/lib/security/rate-limit";
@@ -48,10 +48,12 @@ export async function requireAuthContext(): Promise<
   return { ok: true, user, supabase, planTier };
 }
 
-export async function parseJsonBody<T>(
+export async function parseJsonBody<TSchema extends ZodTypeAny>(
   request: Request,
-  schema: ZodSchema<T>
-): Promise<{ ok: true; data: T } | { ok: false; response: NextResponse }> {
+  schema: TSchema
+): Promise<
+  { ok: true; data: z.infer<TSchema> } | { ok: false; response: NextResponse }
+> {
   let raw: unknown;
   try {
     raw = await request.json();
